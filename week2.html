@@ -1,0 +1,135 @@
+ 
+<!doctype html>
+<html lang="uk">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>My English A1</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f4f6fb;color:#24334b;font:16px system-ui}
+header{background:#263d70;color:white;padding:30px 20px}
+main,header>div{max-width:800px;margin:auto}
+main{padding:16px}
+section{background:white;border-radius:18px;padding:22px;margin:16px 0;box-shadow:0 3px 15px #23345a0b}
+h1,h2{margin:0 0 12px}
+small{color:#65738a}
+button{background:#355da7;color:white;border:0;border-radius:9px;padding:10px 14px;cursor:pointer;font:inherit}
+input,textarea,select{font:inherit;padding:10px;border:1px solid #ccd4e2;border-radius:8px;max-width:100%}
+textarea{width:100%;min-height:80px}
+label{display:block;margin:12px 0}
+progress{width:100%;accent-color:#69c6a8}
+table{width:100%;border-collapse:collapse}
+td{padding:9px 3px;border-bottom:1px solid #eee}
+nav{display:flex;gap:8px;flex-wrap:wrap}
+a{color:#355da7}
+header small{color:#dce5fa}
+.ok{color:#08764b}
+.bad{color:#a13b27}
+@media print{button,nav,progress{display:none}section{box-shadow:none;break-inside:avoid}body{background:white}header{background:white;color:black}}
+</style>
+<header><div>
+<small>PERSONAL ENGLISH CLUB · A1</small>
+<h1>My English ✈</h1><p><a style="color:white" href="./">01 · Airport</a> | <a style="color:white" href="week2.html">02 · Hotel</a></p>
+<p>Week 02 · At the hotel · 60 хв</p>
+<progress id="progress" max="7" value="0"></progress>
+<span id="status"></span>
+</div></header>
+<main>
+<nav id="nav"></nav>
+<div id="content"></div>
+<section>
+<h2>Мої відповіді</h2>
+<p>Збережи відповіді та надішли їх у ChatGPT для перевірки.</p>
+<button onclick="exportAnswers()">Зберегти відповіді</button>
+<button onclick="print()">Друк / PDF</button>
+<p><small>Прогрес зберігається локально в браузері. Озвучення залежить від можливостей пристрою.</small></p>
+</section>
+</main>
+<script>
+const words=[["Hotel","Готель"],["Reservation","Бронювання"],["Reception","Рецепція"],["Room","Номер"],["Double room","Двомісний номер"],["Key card","Картка-ключ"],["Check in","Заселятися"],["Check out","Виселятися"],["Breakfast","Сніданок"],["Included","Включено"],["Swimming pool","Басейн"],["Towel","Рушник"],["Lift","Ліфт"],["Available","Вільний"],["Stay","Перебування"]];
+const dialogue=["Good afternoon! How can I help you?","Hello! I have a reservation.","What is your name, please?","My name is Anna Brown.","Can I see your passport, please?","Yes, of course. Here you are.","Your room is number 205. Here is your key card.","Thank you very much!"];
+const dialogue2=["Excuse me, is breakfast included?","Yes, it is.","What time is breakfast?","From seven to ten.","Is there a swimming pool?","Yes, there is.","Thank you!"];
+const listening=["I can't find my key card.","Is breakfast included?","Your room is ready.","Where is my suitcase?","The pool is closed.","I need a clean towel.","Let's go to our room."];
+const reading=["Where is Kate from?","Who is she on holiday with?","Is her room small?","How many beds are there?","What time do they have breakfast?","How many days are they staying at the hotel?"];
+const speaking=["Good afternoon! How can I help you?","What is your name?","Where are you from?","How many people are staying?","How many children do you have?","How many nights are you staying?","Can I see your passport, please?","Do you have any questions?"];
+const quiz=[["I have a ___.",["reservation","included","available"],0],["There ___ a swimming pool.",["am","is","are"],1],["There ___ two beds.",["is","has","are"],2],["Is breakfast included?",["Yes, it is.","Yes, I am.","Yes, they are."],0],["My husband ___ a passport.",["have","has","are"],1],["We ___ from Ukraine.",["is","am","are"],2],["Рушник",["Ticket","Towel","Room"],1],["Посадковий талон",["Boarding pass","Key card","Suitcase"],0],["I need a key card.",["Мені потрібна валіза.","Мені потрібна картка-ключ.","Мені потрібен рушник."],1],["Як запитати, де басейн?",["What is your name?","Is breakfast included?","Where is the swimming pool?"],2]];
+let state={};
+try{state=JSON.parse(localStorage.getItem('english2')||'{}')}catch(e){}
+function save(){
+try{localStorage.setItem('english2',JSON.stringify(state))}catch(e){}
+update()
+}
+function speak(t,r=.85){
+if(!window.speechSynthesis){alert('Озвучення недоступне');return}
+speechSynthesis.cancel();
+let u=new SpeechSynthesisUtterance(t);
+u.lang='en-US';u.rate=r;
+speechSynthesis.speak(u)
+}
+function audio(t){
+return `<button type="button" data-say="${t.replaceAll('"','&quot;')}">▶</button>`
+}
+function field(q,id){
+return `<label>${q}<textarea data-id="${id}" placeholder="Твоя відповідь"></textarea></label>`
+}
+function fields(a,p){
+return a.map((q,i)=>field(q,p+i)).join('')
+}
+function lines(a){
+return a.map((t,i)=>`<p>${audio(t)} <b>${i%2?'Guest':'Receptionist'}:</b> ${t}</p>`).join('')
+}
+let sections=[
+['Vocabulary',10,`<p>Послухай та повтори кожне слово тричі.</p><table>${words.map(w=>`<tr><td>${audio(w[0])}</td><td><b>${w[0]}</b></td><td>${w[1]}</td></tr>`).join('')}</table><h3>Переклади англійською</h3>${fields(['Бронювання','Сніданок','Рушник','Двомісний номер','Басейн','Валіза','Паспорт','Рейс','Посадковий талон','Багаж'],'v')}`],
+['Travel English',10,`<h3>Checking in</h3>${lines(dialogue)}<h3>Hotel services</h3>${dialogue2.map(t=>`<p>${audio(t)} ${t}</p>`).join('')}${field('Доповни діалог (room, reservation, passport, breakfast, included): I have a ___. Can I see your ___? Your ___ is number 302. Is ___ ___?','d')}`],
+['Listening',10,`<p>Прослухай навчальні репліки у стилі фільмів. Запиши почуте та переклад.</p>${listening.map((t,i)=>`<p>Scene ${i+1} <button onclick="speak(listening[${i}],.7)">Повільно</button> <button onclick="speak(listening[${i}],1)">Звичайно</button></p>${field('English + український переклад','l'+i)}`).join('')}`],
+['Reading',5,`<h3>A family holiday</h3><p>My name is Kate. I am from Ukraine. I am on holiday with my husband and two children.</p><p>We are staying at a beautiful hotel. Our room is big and comfortable. We have four beds and a small balcony.</p><p>Breakfast is included. We have breakfast at eight o’clock. There is a big swimming pool at the hotel. My children love swimming.</p><p>We are staying here for five days. We are very happy.</p>${fields(reading,'r')}`],
+['Writing & Grammar',10,`<p>There is a towel — один предмет. There are two towels — декілька предметів.</p><h3>Встав is або are</h3>${fields(['There ___ a swimming pool.','There ___ two beds in my room.','There ___ a balcony.','There ___ three towels.','There ___ a lift in the hotel.','There ___ four people in my family.'],'g')}<h3>Встав am, is, are, have, has</h3>${fields(['I ___ a reservation.','We ___ from Ukraine.','My room ___ comfortable.','My husband ___ a passport.','My children ___ happy.','I ___ at the hotel.'],'h')}<h3>Переклади</h3>${fields(['У мене є бронювання.','Ми з України.','У номері є два ліжка.','У готелі є басейн.','Сніданок включено?','Де мій ключ?','Мені потрібен рушник.'],'w')}`],
+['Speaking',10,`<p>Прослухай запитання і відповідай вголос.</p>${speaking.map((t,i)=>`<p>${audio(t)} ${t}</p>${field('Your answer','s'+i)}`).join('')}${field('Додатково: 5–7 речень про готель твоєї мрії.','dream')}`],
+['Mini Test',5,`<p>Обери відповіді без підглядання.</p>${quiz.map((q,i)=>`<label>${i+1}. ${q[0]}<br><select data-id="q${i}"><option value="">Обери відповідь</option>${q[1].map((o,j)=>`<option value="${j}">${o}</option>`).join('')}</select></label>`).join('')}<button onclick="checkQuiz()">Перевірити тест</button><div id="result"></div>`]
+];
+document.getElementById('nav').innerHTML=sections.map((s,i)=>`<a href="#sec${i}">${i+1}. ${s[0]}</a>`).join('');
+document.getElementById('content').innerHTML=sections.map((s,i)=>`<section id="sec${i}"><small>PART ${i+1} · ${s[1]} хв</small><h2>${s[0]}</h2>${s[2]}<label><input type="checkbox" data-id="done${i}"> Виконано</label></section>`).join('');
+document.querySelectorAll('[data-id]').forEach(e=>{
+let k=e.dataset.id;
+if(e.type==='checkbox')e.checked=!!state[k];
+else e.value=state[k]??'';
+e.addEventListener('input',()=>{
+state[k]=e.type==='checkbox'?e.checked:e.value;
+save()
+})
+});
+document.querySelectorAll('[data-say]').forEach(e=>e.onclick=()=>speak(e.dataset.say));
+function update(){
+let n=sections.filter((s,i)=>state['done'+i]).length;
+document.getElementById('progress').value=n;
+document.getElementById('status').textContent=n+' / 7 виконано'
+}
+update();
+function checkQuiz(){
+if(quiz.some((q,i)=>state['q'+i]===undefined||state['q'+i]==='')){
+document.getElementById('result').textContent='Спочатку дай всі 10 відповідей.';
+return
+}
+let n=0;
+document.getElementById('result').innerHTML=quiz.map((q,i)=>{
+let ok=Number(state['q'+i])===q[2];
+n+=ok;
+return `<p class="${ok?'ok':'bad'}">${i+1}. ${ok?'✓ Правильно':'Правильно: '+q[1][q[2]]}</p>`
+}).join('');
+document.getElementById('result').insertAdjacentHTML('afterbegin',`<h3>${n}/10</h3>`)
+}
+function exportAnswers(){
+let t='English A1 — Week 2\n';
+document.querySelectorAll('textarea,select').forEach(e=>{
+let v=e.tagName==='SELECT'?e.options[e.selectedIndex].text:e.value;
+t+=e.closest('label').firstChild.textContent+' ['+e.dataset.id+']: '+v+'\n'
+});
+let a=document.createElement('a');
+a.href=URL.createObjectURL(new Blob([t],{type:'text/plain;charset=utf-8'}));
+a.download='english-week2-answers.txt';
+a.click();
+setTimeout(()=>URL.revokeObjectURL(a.href),1000)
+}
+</script>
+</html>
+
