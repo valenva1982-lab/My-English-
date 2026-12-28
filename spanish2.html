@@ -1,0 +1,47 @@
+<!doctype html><html lang="uk"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>My Spanish A1</title><style>
+*{box-sizing:border-box}
+body{margin:0;background:#f4f6fb;color:#24334b;font:16px system-ui}
+header{background:#263d70;color:white;padding:30px 20px}
+main,header>div{max-width:800px;margin:auto}
+main{padding:16px}
+section{background:white;border-radius:18px;padding:22px;margin:16px 0;box-shadow:0 3px 15px #23345a0b}
+h1,h2{margin:0 0 12px}
+small{color:#65738a}
+button{background:#355da7;color:white;border:0;border-radius:9px;padding:10px 14px;cursor:pointer;font:inherit}
+input,textarea,select{font:inherit;padding:10px;border:1px solid #ccd4e2;border-radius:8px;max-width:100%}
+textarea{width:100%;min-height:80px}
+label{display:block;margin:12px 0}
+progress{width:100%;accent-color:#69c6a8}
+table{width:100%;border-collapse:collapse}
+td{padding:9px 3px;border-bottom:1px solid #eee}
+nav{display:flex;gap:8px;flex-wrap:wrap}
+a{color:#355da7}
+header small{color:#dce5fa}
+.ok{color:#08764b}
+.bad{color:#a13b27}
+@media print{button,nav,progress{display:none}section{box-shadow:none;break-inside:avoid}body{background:white}header{background:white;color:black}}
+</style><header><div><small>PERSONAL LANGUAGE CLUB · A1</small><h1>My Spanish 🇪🇸</h1><p><a style="color:white" href="index.html">English</a> | <a style="color:white" href="spanish1.html">01 · Presentaciones</a> | <a style="color:white" href="spanish2.html">02 · Familia</a></p><p>Тиждень 2 · Моя сім’я · 60 хв</p><progress id="progress" max="7" value="0"></progress><span id="status"></span></div></header><main id="content"></main><script>
+const words=[["la familia","сім’я"],["la madre","мати"],["el padre","батько"],["el hijo","син"],["la hija","донька"],["los hijos","діти (сини або сини й доньки)"],["el marido","чоловік"],["la hermana","сестра"],["los padres","батьки"],["el abuelo","дідусь"],["la abuela","бабуся"],["Tengo dos hijos.","У мене двоє дітей."],["¿Tienes hermanos?","У тебе є брати чи сестри?"],["mi","мій / моя"],["tu","твій / твоя"]];
+const listening=["Tengo dos hijos.","Mi madre es amable.","¿Tienes una hermana?","Mis padres son de España.","Mi hermano tiene un hijo."];
+const quiz=[["Yo ___ dos hijos.",["tengo","tienes","tiene"],0],["Tú ___ una hermana.",["tengo","tienes","tiene"],1],["Ella ___ un hijo.",["tengo","tienes","tiene"],2],["Моя мати",["mi madre","tu madre"],0],["Твій батько",["mi padre","tu padre"],1],["Мої батьки",["mi padres","mis padres"],1],["Mi hermana es ___.",["simpático","simpática"],1],["Я з України",["Soy de Ucrania","Tengo Ucrania"],0],["¿Tienes hermanos?",["У тебе є брати чи сестри?","Де твої батьки?"],0],["Донька",["el hijo","la hija"],1]];
+let state={};try{state=JSON.parse(localStorage.getItem('spanish2')||'{}')}catch(e){}
+function speak(t,rate=.85){if(!window.speechSynthesis)return alert('Озвучення недоступне');speechSynthesis.cancel();let u=new SpeechSynthesisUtterance(t);u.lang='es-ES';u.rate=rate;speechSynthesis.speak(u)}
+function audio(t){return '<button data-say="'+t.replaceAll('"','&quot;')+'">▶</button>'}
+function field(q,k){return '<label>'+q+'<textarea data-id="'+k+'"></textarea></label>'}
+function fields(a,p){return a.map((q,i)=>field(q,p+i)).join('')}
+function lines(a){return a.map(t=>'<p>'+audio(t)+' '+t+'</p>').join('')}
+const sections=[
+['Vocabulario',10,'<p>Прослухай і повтори тричі.</p><table>'+words.map(w=>'<tr><td>'+audio(w[0])+'</td><td>'+w[0]+'</td><td>'+w[1]+'</td></tr>').join('')+'</table>'+fields(['Моя сім’я','Твоя сестра','У мене двоє дітей','Мої батьки','Люб’язна'],'v')],
+['Diálogos',10,'<h3>Знайомство з родиною</h3>'+lines(['¡Hola! ¿Tienes hijos?','Sí, tengo dos hijos. ¿Y tú?','Tengo una hija. Se llama Eva.','¡Qué bien! ¿Cómo es Eva?','Es simpática y tranquila.'])+'<h3>Родина в кафе</h3>'+lines(['Buenos días. ¿Es tu madre?','Sí, es mi madre. Se llama Rosa.','Mucho gusto. ¿Quieres un café, Rosa?','Sí, gracias.'])+field('Переклади перший діалог.','d')],
+['Escuchar',10,'<p>Прослухай навчальні репліки та запиши почуте і переклад.</p>'+listening.map((t,i)=>'<p>Репліка '+(i+1)+' <button onclick="speak(listening['+i+'],.7)">Повільно</button> <button onclick="speak(listening['+i+'],1)">Звичайно</button></p>'+field('Іспанська + переклад','l'+i)).join('')],
+['Leer',5,'<p>'+audio('Hola, soy Laura. Soy de España. Tengo dos hijos: Pablo y Ana. Mi marido se llama Diego. Mi madre se llama Rosa. Es muy amable. Mi hermano tiene una hija.')+' Hola, soy Laura. Soy de España. Tengo dos hijos: Pablo y Ana. Mi marido se llama Diego. Mi madre se llama Rosa. Es muy amable. Mi hermano tiene una hija.</p>'+fields(['¿De dónde es Laura?','¿Cuántos hijos tiene Laura?','¿Cómo se llama su marido?','¿Cómo es Rosa?','¿Tiene una hija su hermano?'],'r')],
+['Gramática y escritura',10,'<p>Tengo — я маю, tienes — ти маєш, tiene — він/вона має. Mi — мій/моя, tu — твій/твоя; перед множиною mis і tus: mi hijo, mis hijos. Для опису характеру повтори soy, eres, es.</p>'+fields(['Yo ___ dos hijos. (tener)','Tú ___ una hermana. (tener)','Ella ___ un hijo. (tener)','___ padres son de Ucrania. (мої)','___ madre es amable. (твоя)','Mi hermana ___ simpática. (ser)','Переклади: У мене є брат.','Переклади: Моя мама люб’язна.','Напиши 4 речення про свою або вигадану родину.'],'g')],
+['Hablar',10,'<p>Відповідай вголос, потім запиши відповідь.</p>'+['¿Cómo te llamas?','¿Tienes hijos?','¿Tienes hermanos?','¿Cómo es tu madre?','¿De dónde son tus padres?','¿Quieres un café?'].map((t,i)=>'<p>'+audio(t)+' '+t+'</p>'+field('Відповідь','s'+i)).join('')],
+['Mini test',5,quiz.map((q,i)=>'<label>'+q[0]+'<br><select data-id="q'+i+'"><option value="">Обери</option>'+q[1].map((o,j)=>'<option value="'+j+'">'+o+'</option>').join('')+'</select></label>').join('')+'<button onclick="check()">Перевірити</button><div id="result"></div>']];
+document.getElementById('content').innerHTML=sections.map((s,i)=>'<section><small>PART '+(i+1)+' · '+s[1]+' хв</small><h2>'+s[0]+'</h2>'+s[2]+'<label><input type="checkbox" data-id="done'+i+'"> Виконано</label></section>').join('')+'<section><h2>Мої відповіді</h2><button onclick="exportAnswers()">Зберегти відповіді</button><p>Надішли файл у ChatGPT для перевірки.</p></section>';
+function update(){let n=sections.filter((s,i)=>state['done'+i]).length;document.getElementById('progress').value=n;document.getElementById('status').textContent=n+' / 7 виконано'}
+document.querySelectorAll('[data-id]').forEach(e=>{let k=e.dataset.id;if(e.type==='checkbox')e.checked=!!state[k];else e.value=state[k]??'';e.oninput=()=>{state[k]=e.type==='checkbox'?e.checked:e.value;try{localStorage.setItem('spanish2',JSON.stringify(state))}catch(e){}update()}});
+document.querySelectorAll('[data-say]').forEach(e=>e.onclick=()=>speak(e.dataset.say));update();
+function check(){if(quiz.some((q,i)=>state['q'+i]===undefined||state['q'+i]==='')){document.getElementById('result').textContent='Спочатку дай всі 10 відповідей.';return}let n=0;document.getElementById('result').innerHTML=quiz.map((q,i)=>{let ok=state['q'+i]===String(q[2]);n+=ok;return '<p>'+ (ok?'✓ Правильно':'Правильна відповідь: '+q[1][q[2]])+'</p>'}).join('');document.getElementById('result').insertAdjacentHTML('afterbegin','<h3>'+n+'/10</h3>')}
+function exportAnswers(){let t='Spanish A1 — Week 2\n';document.querySelectorAll('textarea,select').forEach(e=>t+=e.closest('label').firstChild.textContent+': '+(e.tagName==='SELECT'?e.options[e.selectedIndex].text:e.value)+'\n');let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/plain;charset=utf-8'}));a.download='spanish-week2-answers.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+</script></html>
