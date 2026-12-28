@@ -1,0 +1,135 @@
+ 
+<!doctype html>
+<html lang="uk">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>My English A1</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f4f6fb;color:#24334b;font:16px system-ui}
+header{background:#263d70;color:white;padding:30px 20px}
+main,header>div{max-width:800px;margin:auto}
+main{padding:16px}
+section{background:white;border-radius:18px;padding:22px;margin:16px 0;box-shadow:0 3px 15px #23345a0b}
+h1,h2{margin:0 0 12px}
+small{color:#65738a}
+button{background:#355da7;color:white;border:0;border-radius:9px;padding:10px 14px;cursor:pointer;font:inherit}
+input,textarea,select{font:inherit;padding:10px;border:1px solid #ccd4e2;border-radius:8px;max-width:100%}
+textarea{width:100%;min-height:80px}
+label{display:block;margin:12px 0}
+progress{width:100%;accent-color:#69c6a8}
+table{width:100%;border-collapse:collapse}
+td{padding:9px 3px;border-bottom:1px solid #eee}
+nav{display:flex;gap:8px;flex-wrap:wrap}
+a{color:#355da7}
+header small{color:#dce5fa}
+.ok{color:#08764b}
+.bad{color:#a13b27}
+@media print{button,nav,progress{display:none}section{box-shadow:none;break-inside:avoid}body{background:white}header{background:white;color:black}}
+</style>
+<header><div>
+<small>PERSONAL ENGLISH CLUB · A1</small>
+<h1>My English ✈</h1><p><a style="color:white" href="./">01 · Airport</a> | <a style="color:white" href="week2.html">02 · Hotel</a> | <a style="color:white" href="week3.html">03 · Restaurant</a></p>
+<p>Week 03 · At the restaurant · 60 хв</p>
+<progress id="progress" max="7" value="0"></progress>
+<span id="status"></span>
+</div></header>
+<main>
+<nav id="nav"></nav>
+<div id="content"></div>
+<section>
+<h2>Мої відповіді</h2>
+<p>Збережи відповіді та надішли їх у ChatGPT для перевірки.</p>
+<button onclick="exportAnswers()">Зберегти відповіді</button>
+<button onclick="print()">Друк / PDF</button>
+<p><small>Прогрес зберігається локально в браузері. Озвучення залежить від можливостей пристрою.</small></p>
+</section>
+</main>
+<script>
+const words=[["Menu","Меню"],["Waiter","Офіціант"],["Table","Столик"],["Order","Замовлення"],["Starter","Закуска"],["Main course","Основна страва"],["Dessert","Десерт"],["Fish","Риба"],["Vegetables","Овочі"],["Still water","Вода без газу"],["Sparkling water","Газована вода"],["Bill","Рахунок"],["I'd like...","Я б хотіла..."],["Without meat, please.","Без м'яса, будь ласка."],["Can I have the bill, please?","Можна рахунок, будь ласка?"]];
+const dialogue=["Good evening! How can I help you?","A table for four, please.","Follow me, please.","Can I have the menu, please?","Of course. Here you are.","Thank you!"];
+const dialogue2=["Are you ready to order?","Yes. I'd like fish with vegetables, please.","What would you like to drink?","Still water, please.","Would you like a dessert?","No, thank you. Can I have the bill, please?"];
+const listening=["I'm hungry!","This is delicious!","It's too hot.","I don't eat meat.","Can we sit here?","Let's go to another restaurant."];
+const reading=["Where is Emma on holiday?","What does Emma order?","What does her husband order?","What do the children drink?","How much is the bill?"];
+const speaking=["A table for how many people?","Are you ready to order?","What would you like for a starter?","What would you like for your main course?","What would you like to drink?","Would you like a dessert?","Is everything OK?","Would you like the bill?"];
+const quiz=[["Рахунок",["Menu","Bill","Order"],1],["I'd like fish, please.",["Мені подобається риба","Я готую рибу","Я б хотіла рибу"],2],["Вода без газу",["Still water","Sparkling water","Hot water"],0],["Are you ready to order?",["Вам подобається їжа?","Ви готові замовляти?","Ви хочете рахунок?"],1],["I ___ hungry.",["is","are","am"],2],["Я не їм м'яса",["I don't eat meat.","I not eat meat.","I am not eat meat."],0],["There ___ two tables.",["is","are","has"],1],["This is delicious!",["Це дорого","Це холодне","Це дуже смачно"],2],["She ___ a reservation.",["has","have","are"],0],["Can I have the bill, please?",["Можна меню?","Можна рахунок?","Можна води?"],1]];
+let state={};
+try{state=JSON.parse(localStorage.getItem('english3')||'{}')}catch(e){}
+function save(){
+try{localStorage.setItem('english3',JSON.stringify(state))}catch(e){}
+update()
+}
+function speak(t,r=.85){
+if(!window.speechSynthesis){alert('Озвучення недоступне');return}
+speechSynthesis.cancel();
+let u=new SpeechSynthesisUtterance(t);
+u.lang='en-US';u.rate=r;
+speechSynthesis.speak(u)
+}
+function audio(t){
+return `<button type="button" data-say="${t.replaceAll('"','&quot;')}">▶</button>`
+}
+function field(q,id){
+return `<label>${q}<textarea data-id="${id}" placeholder="Твоя відповідь"></textarea></label>`
+}
+function fields(a,p){
+return a.map((q,i)=>field(q,p+i)).join('')
+}
+function lines(a){
+return a.map((t,i)=>`<p>${audio(t)} <b>${i%2?'Guest':'Waiter'}:</b> ${t}</p>`).join('')
+}
+let sections=[
+['Vocabulary',10,`<p>Послухай та повтори кожне слово тричі.</p><table>${words.map(w=>`<tr><td>${audio(w[0])}</td><td><b>${w[0]}</b></td><td>${w[1]}</td></tr>`).join('')}</table><h3>Переклади англійською</h3>${fields(['Рахунок','Закуска','Основна страва','Вода без газу','Десерт','Бронювання','Посадковий талон'],'v')}`],
+['Travel English',10,`<h3>A table for four</h3>${lines(dialogue)}<h3>Ordering food</h3>${dialogue2.map(t=>`<p>${audio(t)} ${t}</p>`).join('')}${field('Напиши власне замовлення: страва, напій та прохання принести рахунок.','d')}`],
+['Listening',10,`<p>Прослухай навчальні репліки у стилі фільмів. Запиши почуте та переклад.</p>${listening.map((t,i)=>`<p>Scene ${i+1} <button onclick="speak(listening[${i}],.7)">Повільно</button> <button onclick="speak(listening[${i}],1)">Звичайно</button></p>${field('English + український переклад','l'+i)}`).join('')}`],
+['Reading',5,`<h3>Dinner with my family</h3><p>Emma and her family are on holiday in Italy. They are at a restaurant near their hotel.</p><p>Emma orders fish with vegetables. Her husband orders chicken and rice. Their two children order pizza and drink apple juice.</p><p>The food is delicious. The bill is sixty euros.</p>${fields(reading,'r')}`],
+['Writing & Grammar',10,`<p>I like fish — мені подобається риба. I want fish — я хочу рибу. I’d like fish, please — я б хотіла рибу, будь ласка.</p><h3>Склади речення з поданих слів</h3>${fields(["like / I'd / fish / please","I / have / Can / menu / the / please","eat / don't / I / meat","ready / you / Are / order / to"],'g')}<h3>Встав am, is, are, have, has</h3>${fields(["I ___ hungry.","She ___ a reservation.","There ___ two restaurants.","There ___ a table.","We ___ ready.","They ___ two children."],'h')}<h3>Переклади</h3>${fields(["Столик на чотирьох, будь ласка.","Я б хотіла рибу з овочами.","Я не їм м'яса.","Можна меню, будь ласка?","Я б хотіла воду без газу.","Можна рахунок, будь ласка?"],'w')}`],
+['Speaking',10,`<p>Прослухай запитання і відповідай вголос.</p>${speaking.map((t,i)=>`<p>${audio(t)} ${t}</p>${field('Your answer','s'+i)}`).join('')}${field('Додатково: склади замовлення для всієї сім’ї.','dream')}`],
+['Mini Test',5,`<p>Обери відповіді без підглядання.</p>${quiz.map((q,i)=>`<label>${i+1}. ${q[0]}<br><select data-id="q${i}"><option value="">Обери відповідь</option>${q[1].map((o,j)=>`<option value="${j}">${o}</option>`).join('')}</select></label>`).join('')}<button onclick="checkQuiz()">Перевірити тест</button><div id="result"></div>`]
+];
+document.getElementById('nav').innerHTML=sections.map((s,i)=>`<a href="#sec${i}">${i+1}. ${s[0]}</a>`).join('');
+document.getElementById('content').innerHTML=sections.map((s,i)=>`<section id="sec${i}"><small>PART ${i+1} · ${s[1]} хв</small><h2>${s[0]}</h2>${s[2]}<label><input type="checkbox" data-id="done${i}"> Виконано</label></section>`).join('');
+document.querySelectorAll('[data-id]').forEach(e=>{
+let k=e.dataset.id;
+if(e.type==='checkbox')e.checked=!!state[k];
+else e.value=state[k]??'';
+e.addEventListener('input',()=>{
+state[k]=e.type==='checkbox'?e.checked:e.value;
+save()
+})
+});
+document.querySelectorAll('[data-say]').forEach(e=>e.onclick=()=>speak(e.dataset.say));
+function update(){
+let n=sections.filter((s,i)=>state['done'+i]).length;
+document.getElementById('progress').value=n;
+document.getElementById('status').textContent=n+' / 7 виконано'
+}
+update();
+function checkQuiz(){
+if(quiz.some((q,i)=>state['q'+i]===undefined||state['q'+i]==='')){
+document.getElementById('result').textContent='Спочатку дай всі 10 відповідей.';
+return
+}
+let n=0;
+document.getElementById('result').innerHTML=quiz.map((q,i)=>{
+let ok=Number(state['q'+i])===q[2];
+n+=ok;
+return `<p class="${ok?'ok':'bad'}">${i+1}. ${ok?'✓ Правильно':'Правильно: '+q[1][q[2]]}</p>`
+}).join('');
+document.getElementById('result').insertAdjacentHTML('afterbegin',`<h3>${n}/10</h3>`)
+}
+function exportAnswers(){
+let t='English A1 — Week 3\n';
+document.querySelectorAll('textarea,select').forEach(e=>{
+let v=e.tagName==='SELECT'?e.options[e.selectedIndex].text:e.value;
+t+=e.closest('label').firstChild.textContent+' ['+e.dataset.id+']: '+v+'\n'
+});
+let a=document.createElement('a');
+a.href=URL.createObjectURL(new Blob([t],{type:'text/plain;charset=utf-8'}));
+a.download='english-week3-answers.txt';
+a.click();
+setTimeout(()=>URL.revokeObjectURL(a.href),1000)
+}
+</script>
+</html>
+
