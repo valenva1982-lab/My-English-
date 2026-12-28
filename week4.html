@@ -1,0 +1,135 @@
+ 
+<!doctype html>
+<html lang="uk">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>My English A1</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f4f6fb;color:#24334b;font:16px system-ui}
+header{background:#263d70;color:white;padding:30px 20px}
+main,header>div{max-width:800px;margin:auto}
+main{padding:16px}
+section{background:white;border-radius:18px;padding:22px;margin:16px 0;box-shadow:0 3px 15px #23345a0b}
+h1,h2{margin:0 0 12px}
+small{color:#65738a}
+button{background:#355da7;color:white;border:0;border-radius:9px;padding:10px 14px;cursor:pointer;font:inherit}
+input,textarea,select{font:inherit;padding:10px;border:1px solid #ccd4e2;border-radius:8px;max-width:100%}
+textarea{width:100%;min-height:80px}
+label{display:block;margin:12px 0}
+progress{width:100%;accent-color:#69c6a8}
+table{width:100%;border-collapse:collapse}
+td{padding:9px 3px;border-bottom:1px solid #eee}
+nav{display:flex;gap:8px;flex-wrap:wrap}
+a{color:#355da7}
+header small{color:#dce5fa}
+.ok{color:#08764b}
+.bad{color:#a13b27}
+@media print{button,nav,progress{display:none}section{box-shadow:none;break-inside:avoid}body{background:white}header{background:white;color:black}}
+</style>
+<header><div>
+<small>PERSONAL ENGLISH CLUB · A1</small>
+<h1>My English ✈</h1><p><a style="color:white" href="./">01 · Airport</a> | <a style="color:white" href="week2.html">02 · Hotel</a> | <a style="color:white" href="week3.html">03 · Restaurant</a> | <a style="color:white" href="week4.html">04 · Shopping</a></p>
+<p>Week 04 · Shopping · 60 хв</p>
+<progress id="progress" max="7" value="0"></progress>
+<span id="status"></span>
+</div></header>
+<main>
+<nav id="nav"></nav>
+<div id="content"></div>
+<section>
+<h2>Мої відповіді</h2>
+<p>Збережи відповіді та надішли їх у ChatGPT для перевірки.</p>
+<button onclick="exportAnswers()">Зберегти відповіді</button>
+<button onclick="print()">Друк / PDF</button>
+<p><small>Прогрес зберігається локально в браузері. Озвучення залежить від можливостей пристрою.</small></p>
+</section>
+</main>
+<script>
+const words=[["Shop","Магазин"],["Price","Ціна"],["Size","Розмір"],["Dress","Сукня"],["Shirt","Сорочка"],["Shoes","Взуття"],["Cheap","Дешевий"],["Expensive","Дорогий"],["Discount","Знижка"],["Fitting room","Примірочна"],["Cash","Готівка"],["How much is it?","Скільки це коштує?"],["Can I try it on?","Можна приміряти?"],["Do you have a smaller size?","У вас є менший розмір?"],["Can I pay by card?","Можна оплатити карткою?"]];
+const dialogue=["Hello! Can I help you?","Yes, please. I'm looking for a dress.","What size are you?","Size M. Can I try it on?","Of course. The fitting room is over there."];
+const dialogue2=["How much is this shirt?","It's twenty euros.","Is there a discount?","Yes. It's fifteen euros now.","Great! I'll take it. Can I pay by card?","Yes, of course."];
+const listening=["It's too expensive!","I love this dress.","Do you have it in black?","Wait! I need my bag.","These shoes are too small.","I'll take it."];
+const reading=["Where is Lisa on holiday?","What colour is the dress?","Is the first dress too big or too small?","How much does the dress cost after the discount?","Does Lisa pay by card or in cash?"];
+const speaking=["Hello! Can I help you?","What are you looking for?","What size are you?","What colour do you like?","Would you like to try it on?","Is it too expensive?","Would you like to buy it?","Cash or card?"];
+const quiz=[["Знижка",["Price","Discount","Size"],1],["___ shoes are beautiful. (ці)",["This","That","These"],2],["How much is it?",["Скільки це коштує?","Який це розмір?","Де це?"],0],["Can I try it on?",["Можна купити?","Можна приміряти?","Можна оплатити?"],1],["Expensive",["Дешевий","Маленький","Дорогий"],2],["___ dress is blue. (ця)",["This","These","Those"],0],["Can I pay by card?",["Можна оплатити готівкою?","Можна оплатити карткою?","Можна отримати знижку?"],1],["There ___ two fitting rooms.",["is","has","are"],2],["I'll take it.",["Я беру.","Я шукаю.","Я поверну."],0],["She ___ a reservation.",["have","has","are"],1]];
+let state={};
+try{state=JSON.parse(localStorage.getItem('english4')||'{}')}catch(e){}
+function save(){
+try{localStorage.setItem('english4',JSON.stringify(state))}catch(e){}
+update()
+}
+function speak(t,r=.85){
+if(!window.speechSynthesis){alert('Озвучення недоступне');return}
+speechSynthesis.cancel();
+let u=new SpeechSynthesisUtterance(t);
+u.lang='en-US';u.rate=r;
+speechSynthesis.speak(u)
+}
+function audio(t){
+return `<button type="button" data-say="${t.replaceAll('"','&quot;')}">▶</button>`
+}
+function field(q,id){
+return `<label>${q}<textarea data-id="${id}" placeholder="Твоя відповідь"></textarea></label>`
+}
+function fields(a,p){
+return a.map((q,i)=>field(q,p+i)).join('')
+}
+function lines(a){
+return a.map((t,i)=>`<p>${audio(t)} <b>${i%2?'Customer':'Shop assistant'}:</b> ${t}</p>`).join('')
+}
+let sections=[
+['Vocabulary',10,`<p>Послухай та повтори кожне слово тричі.</p><table>${words.map(w=>`<tr><td>${audio(w[0])}</td><td><b>${w[0]}</b></td><td>${w[1]}</td></tr>`).join('')}</table><h3>Переклади англійською</h3>${fields(["Ціна","Розмір","Знижка","Примірочна","Дорогий","Бронювання","Посадковий талон"],'v')}`],
+['Travel English',10,`<h3>Buying a dress</h3>${lines(dialogue)}<h3>Paying for clothes</h3>${dialogue2.map(t=>`<p>${audio(t)} ${t}</p>`).join('')}${field('Склади власний діалог: розмір, примірка, ціна та оплата.','d')}`],
+['Listening',10,`<p>Прослухай навчальні репліки у стилі фільмів. Запиши почуте та переклад.</p>${listening.map((t,i)=>`<p>Scene ${i+1} <button onclick="speak(listening[${i}],.7)">Повільно</button> <button onclick="speak(listening[${i}],1)">Звичайно</button></p>${field('English + український переклад','l'+i)}`).join('')}`],
+['Reading',5,`<h3>A day of shopping</h3><p>Lisa is on holiday in Spain with her family. Today she goes to a shopping centre.</p><p>She sees a beautiful blue dress. It costs forty euros. She tries it on, but it is too big.</p><p>The shop assistant gives her a smaller size. The dress is perfect! There is a discount. Now it costs thirty euros.</p><p>Lisa buys the dress and pays by card. She is very happy.</p>${fields(reading,'r')}`],
+['Writing & Grammar',10,`<p>This — цей, близько; that — той, далеко; these — ці, близько; those — ті, далеко. This dress is beautiful. These shoes are expensive.</p><h3>Встав this, that, these або those</h3>${fields(["___ dress is beautiful. (ця)","___ shoes are expensive. (ті)","___ shirt is blue. (та)","___ bags are cheap. (ці)"],'g')}<h3>Повторення: встав am, is, are, has або would</h3>${fields(["I ___ at the airport.","She ___ a hotel reservation.","There ___ two beds in our room.","There ___ a restaurant near the hotel.","I ___ like fish, please."],'h')}<h3>Переклади</h3>${fields(["Скільки це коштує?","Можна приміряти цю сукню?","Ці туфлі занадто дорогі.","У вас є менший розмір?","Можна оплатити карткою?"],'w')}`],
+['Speaking',10,`<p>Прослухай запитання і відповідай вголос. Товари: Blue dress €35, White shirt €20, Black shoes €45, Brown bag €25.</p>${speaking.map((t,i)=>`<p>${audio(t)} ${t}</p>${field('Your answer','s'+i)}`).join('')}${field('Додатково: розкажи про покупку одягу.','dream')}`],
+['Mini Test',5,`<p>Обери відповіді без підглядання.</p>${quiz.map((q,i)=>`<label>${i+1}. ${q[0]}<br><select data-id="q${i}"><option value="">Обери відповідь</option>${q[1].map((o,j)=>`<option value="${j}">${o}</option>`).join('')}</select></label>`).join('')}<button onclick="checkQuiz()">Перевірити тест</button><div id="result"></div>`]
+];
+document.getElementById('nav').innerHTML=sections.map((s,i)=>`<a href="#sec${i}">${i+1}. ${s[0]}</a>`).join('');
+document.getElementById('content').innerHTML=sections.map((s,i)=>`<section id="sec${i}"><small>PART ${i+1} · ${s[1]} хв</small><h2>${s[0]}</h2>${s[2]}<label><input type="checkbox" data-id="done${i}"> Виконано</label></section>`).join('');
+document.querySelectorAll('[data-id]').forEach(e=>{
+let k=e.dataset.id;
+if(e.type==='checkbox')e.checked=!!state[k];
+else e.value=state[k]??'';
+e.addEventListener('input',()=>{
+state[k]=e.type==='checkbox'?e.checked:e.value;
+save()
+})
+});
+document.querySelectorAll('[data-say]').forEach(e=>e.onclick=()=>speak(e.dataset.say));
+function update(){
+let n=sections.filter((s,i)=>state['done'+i]).length;
+document.getElementById('progress').value=n;
+document.getElementById('status').textContent=n+' / 7 виконано'
+}
+update();
+function checkQuiz(){
+if(quiz.some((q,i)=>state['q'+i]===undefined||state['q'+i]==='')){
+document.getElementById('result').textContent='Спочатку дай всі 10 відповідей.';
+return
+}
+let n=0;
+document.getElementById('result').innerHTML=quiz.map((q,i)=>{
+let ok=Number(state['q'+i])===q[2];
+n+=ok;
+return `<p class="${ok?'ok':'bad'}">${i+1}. ${ok?'✓ Правильно':'Правильно: '+q[1][q[2]]}</p>`
+}).join('');
+document.getElementById('result').insertAdjacentHTML('afterbegin',`<h3>${n}/10</h3>`)
+}
+function exportAnswers(){
+let t='English A1 — Week 4\n';
+document.querySelectorAll('textarea,select').forEach(e=>{
+let v=e.tagName==='SELECT'?e.options[e.selectedIndex].text:e.value;
+t+=e.closest('label').firstChild.textContent+' ['+e.dataset.id+']: '+v+'\n'
+});
+let a=document.createElement('a');
+a.href=URL.createObjectURL(new Blob([t],{type:'text/plain;charset=utf-8'}));
+a.download='english-week4-answers.txt';
+a.click();
+setTimeout(()=>URL.revokeObjectURL(a.href),1000)
+}
+</script>
+</html>
+
