@@ -1,0 +1,47 @@
+<!doctype html><html lang="uk"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>My Spanish A1</title><style>
+*{box-sizing:border-box}
+body{margin:0;background:#f4f6fb;color:#24334b;font:16px system-ui}
+header{background:#263d70;color:white;padding:30px 20px}
+main,header>div{max-width:800px;margin:auto}
+main{padding:16px}
+section{background:white;border-radius:18px;padding:22px;margin:16px 0;box-shadow:0 3px 15px #23345a0b}
+h1,h2{margin:0 0 12px}
+small{color:#65738a}
+button{background:#355da7;color:white;border:0;border-radius:9px;padding:10px 14px;cursor:pointer;font:inherit}
+input,textarea,select{font:inherit;padding:10px;border:1px solid #ccd4e2;border-radius:8px;max-width:100%}
+textarea{width:100%;min-height:80px}
+label{display:block;margin:12px 0}
+progress{width:100%;accent-color:#69c6a8}
+table{width:100%;border-collapse:collapse}
+td{padding:9px 3px;border-bottom:1px solid #eee}
+nav{display:flex;gap:8px;flex-wrap:wrap}
+a{color:#355da7}
+header small{color:#dce5fa}
+.ok{color:#08764b}
+.bad{color:#a13b27}
+@media print{button,nav,progress{display:none}section{box-shadow:none;break-inside:avoid}body{background:white}header{background:white;color:black}}
+</style><header><div><small>PERSONAL LANGUAGE CLUB · A1</small><h1>My Spanish 🇪🇸</h1><p><a style="color:white" href="index.html">English</a> | <a style="color:white" href="spanish1.html">01 · Presentaciones</a></p><p>Тиждень 1 · Знайомство та характер · 60 хв</p><progress id="progress" max="7" value="0"></progress><span id="status"></span></div></header><main id="content"></main><script>
+const words=[['Hola','Привіт'],['Buenos días','Доброго ранку'],['Mucho gusto','Приємно познайомитися'],['Encantada','Рада познайомитися'],['¿De dónde eres?','Звідки ти?'],['Soy de Ucrania','Я з України'],['¿Cómo eres?','Яка ти?'],['simpático/a','приємний/а'],['tímido/a','сором’язливий/а'],['gracioso/a','кумедний/а'],['amable','люб’язний/а'],['tranquilo/a','спокійний/а'],['mi hermano','мій брат'],['mi amiga','моя подруга'],['pero','але']];
+const listening=['Hola, soy Elena.','Mi hermano es gracioso.','Soy de España.','Mi amiga es amable pero tímida.','Quiero un café, por favor.'];
+const quiz=[['Yo ___ de Ucrania.',['soy','eres','es'],0],['Tú ___ amable.',['soy','eres','es'],1],['Mi amiga ___ tímida.',['soy','eres','es'],2],['Mi hermano es ___.',['simpática','simpático'],1],['Звідки ти?',['¿Cómo eres?','¿De dónde eres?'],1],['Але',['pero','hola'],0],['Моя подруга',['mi amiga','tu amiga'],0],['Я хочу каву',['Quiero un café','Quieres un café'],0],['Люб’язна',['amable','tímida'],0],['Приємно познайомитися',['Hasta luego','Mucho gusto'],1]];
+let state={};try{state=JSON.parse(localStorage.getItem('spanish1')||'{}')}catch(e){}
+function speak(t,rate=.85){if(!window.speechSynthesis)return alert('Озвучення недоступне');speechSynthesis.cancel();let u=new SpeechSynthesisUtterance(t);u.lang='es-ES';u.rate=rate;speechSynthesis.speak(u)}
+function audio(t){return '<button data-say="'+t.replaceAll('"','&quot;')+'">▶</button>'}
+function field(q,k){return '<label>'+q+'<textarea data-id="'+k+'"></textarea></label>'}
+function fields(a,p){return a.map((q,i)=>field(q,p+i)).join('')}
+function lines(a){return a.map(t=>'<p>'+audio(t)+' '+t+'</p>').join('')}
+const sections=[
+['Vocabulario',10,'<p>Прослухай і повтори тричі.</p><table>'+words.map(w=>'<tr><td>'+audio(w[0])+'</td><td>'+w[0]+'</td><td>'+w[1]+'</td></tr>').join('')+'</table>'+fields(['Люб’язна','Звідки ти?','Мій брат'],'v')],
+['Diálogos',10,'<h3>Знайомство в подорожі</h3>'+lines(['¡Hola! Soy Pablo. ¿Cómo te llamas?','Me llamo Ana. Mucho gusto.','¿De dónde eres?','Soy de Ucrania. ¿Y tú?','Soy de España.'])+'<h3>У кафе</h3>'+lines(['Buenos días. ¿Quieres un café?','Sí, por favor.','¿Con leche?','Sí, gracias.'])+field('Переклади перший діалог.','d')],
+['Escuchar',10,'<p>Прослухай навчальні репліки та запиши почуте і переклад.</p>'+listening.map((t,i)=>'<p>Репліка '+(i+1)+' <button onclick="speak(listening['+i+'],.7)">Повільно</button> <button onclick="speak(listening['+i+'],1)">Звичайно</button></p>'+field('Іспанська + переклад','l'+i)).join('')],
+['Leer',5,'<p>'+audio('Hola, soy Marta. Soy de España. Mi hermano se llama Luis. Es gracioso y amable. Mi amiga Ana es tranquila pero tímida.')+' Hola, soy Marta. Soy de España. Mi hermano se llama Luis. Es gracioso y amable. Mi amiga Ana es tranquila pero tímida.</p>'+fields(['¿De dónde es Marta?','¿Cómo se llama su hermano?','¿Cómo es Luis?','¿Cómo es Ana?'],'r')],
+['Gramática y escritura',10,'<p>Yo soy — я є; tú eres — ти є; él/ella es — він/вона є. Прикметники на -o часто змінюються на -a для жіночого роду: simpático / simpática. Amable не змінюється за родом.</p>'+fields(['Yo ___ de Ucrania.','Tú ___ graciosa.','Mi hermano ___ tranquilo.','Mi amiga es simpátic___.','Переклади: Моя подруга сором’язлива, але люб’язна.','Напиши 4 речення про себе та родину.'],'g')],
+['Hablar',10,'<p>Відповідай вголос, потім запиши відповідь.</p>'+['¿Cómo te llamas?','¿De dónde eres?','¿Cómo eres?','¿Cómo es tu hermano?','¿Quieres un café?'].map((t,i)=>'<p>'+audio(t)+' '+t+'</p>'+field('Відповідь','s'+i)).join('')],
+['Mini test',5,quiz.map((q,i)=>'<label>'+q[0]+'<br><select data-id="q'+i+'"><option value="">Обери</option>'+q[1].map((o,j)=>'<option value="'+j+'">'+o+'</option>').join('')+'</select></label>').join('')+'<button onclick="check()">Перевірити</button><div id="result"></div>']];
+document.getElementById('content').innerHTML=sections.map((s,i)=>'<section><small>PART '+(i+1)+' · '+s[1]+' хв</small><h2>'+s[0]+'</h2>'+s[2]+'<label><input type="checkbox" data-id="done'+i+'"> Виконано</label></section>').join('')+'<section><h2>Мої відповіді</h2><button onclick="exportAnswers()">Зберегти відповіді</button><p>Надішли файл у ChatGPT для перевірки.</p></section>';
+function update(){let n=sections.filter((s,i)=>state['done'+i]).length;document.getElementById('progress').value=n;document.getElementById('status').textContent=n+' / 7 виконано'}
+document.querySelectorAll('[data-id]').forEach(e=>{let k=e.dataset.id;if(e.type==='checkbox')e.checked=!!state[k];else e.value=state[k]??'';e.oninput=()=>{state[k]=e.type==='checkbox'?e.checked:e.value;try{localStorage.setItem('spanish1',JSON.stringify(state))}catch(e){}update()}});
+document.querySelectorAll('[data-say]').forEach(e=>e.onclick=()=>speak(e.dataset.say));update();
+function check(){let n=0;document.getElementById('result').innerHTML=quiz.map((q,i)=>{let ok=state['q'+i]===String(q[2]);n+=ok;return '<p>'+ (ok?'✓ Правильно':'Правильна відповідь: '+q[1][q[2]])+'</p>'}).join('');document.getElementById('result').insertAdjacentHTML('afterbegin','<h3>'+n+'/10</h3>')}
+function exportAnswers(){let t='Spanish A1 — Week 1\n';document.querySelectorAll('textarea,select').forEach(e=>t+=e.closest('label').firstChild.textContent+': '+(e.tagName==='SELECT'?e.options[e.selectedIndex].text:e.value)+'\n');let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/plain;charset=utf-8'}));a.download='spanish-week1-answers.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+</script></html>
